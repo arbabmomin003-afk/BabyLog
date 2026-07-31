@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#F7F4ED">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="BabyLog">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<title>BabyLog — Newborn Tracker</title>
+<style>
+:root{
+  --bg:#F7F4ED;--surface:#FFFEFB;--ink:#2E3531;--muted:#7D847F;--line:#E7E2D8;
+  --sage:#6F8B7A;--sage-dark:#526B5C;--sage-soft:#E5ECE6;
+  --blue:#7897A6;--blue-soft:#E7EFF2;--sand:#C8A878;--sand-soft:#F2E9D9;
+  --rose:#B9827C;--rose-soft:#F3E4E1;--lav:#8981A2;--lav-soft:#ECE9F2;
+  --danger:#B55B58;--shadow:0 14px 35px rgba(55,66,59,.075);
+  --r:23px;--nav:76px;
+}
+[data-theme="dark"]{
+  --bg:#171B18;--surface:#202622;--ink:#F6F3EC;--muted:#AFB8B1;--line:#343D37;
+  --sage:#9CB8A6;--sage-dark:#B8CFBE;--sage-soft:#2D3931;
+  --blue:#A4BEC9;--blue-soft:#29363B;--sand:#D8BD92;--sand-soft:#3C3427;
+  --rose:#D7A29C;--rose-soft:#3C2E2D;--lav:#B8B0CF;--lav-soft:#342F3C;
+  --danger:#E08D88;--shadow:0 14px 36px rgba(0,0,0,.25)
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg)}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+button,input,select,textarea{font:inherit}button{cursor:pointer}
+.screen{display:none;min-height:100vh}.screen.active{display:block;animation:fade .2s ease}
+@keyframes fade{from{opacity:.45;transform:translateY(5px)}to{opacity:1;transform:none}}
+.page{width:min(100%,720px);margin:auto;padding:18px 16px calc(var(--nav) + 30px + env(safe-area-inset-bottom))}
+.header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:3px 0 20px}
+.identity{display:flex;align-items:center;gap:12px}.avatar{width:46px;height:46px;border-radius:50%;background:var(--sage-soft);display:grid;place-items:center;color:var(--sage-dark);font-weight:900;font-size:19px;border:1px solid color-mix(in srgb,var(--sage) 22%,var(--line))}
+.identity strong{display:block;font-size:19px;letter-spacing:-.03em}.identity small{color:var(--muted)}
+.icon-btn{width:42px;height:42px;border:1px solid var(--line);border-radius:50%;background:var(--surface);color:var(--ink);display:grid;place-items:center;font-size:18px}
+h1,h2,h3,p{margin-top:0}h1{font-size:clamp(34px,10vw,50px);line-height:1.02;letter-spacing:-.055em;margin-bottom:12px}h2{font-size:27px;letter-spacing:-.04em;margin-bottom:6px}h3{font-size:17px;margin-bottom:6px}.muted{color:var(--muted)}
+.eyebrow{font-size:11px;font-weight:850;letter-spacing:.13em;text-transform:uppercase;color:var(--sage);margin-bottom:7px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:var(--shadow)}
+.day-card{padding:21px}.day-top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px}.day-title{font-size:30px;font-weight:850;letter-spacing:-.045em}.day-date{font-size:13px;color:var(--muted);margin-top:2px}
+.age-pill{background:var(--sage-soft);color:var(--sage-dark);border-radius:999px;padding:8px 11px;font-size:12px;font-weight:800;white-space:nowrap}
+.last-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}.last{border-radius:17px;padding:13px;background:var(--bg);border:1px solid var(--line)}.last small{display:block;color:var(--muted);font-weight:750;margin-bottom:5px}.last strong{font-size:17px}.last.feed{background:var(--rose-soft)}.last.diaper{background:var(--blue-soft)}
+.section{margin-top:26px}.section-head{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:0 2px 11px}.section-head h2,.section-head h3{margin:0}
+.text-btn{border:0;background:transparent;color:var(--sage-dark);font-weight:800;padding:6px}
+.actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.action{border:1px solid var(--line);border-radius:21px;min-height:128px;padding:16px;background:var(--surface);text-align:left;color:var(--ink);box-shadow:var(--shadow);display:flex;flex-direction:column;justify-content:space-between}
+.action-icon{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;font-size:21px;font-weight:850}
+.action strong{font-size:17px}.action small{color:var(--muted);display:block;margin-top:3px}
+.action.feed .action-icon{background:var(--rose-soft);color:var(--rose)}.action.wet .action-icon{background:var(--blue-soft);color:var(--blue)}.action.poop .action-icon{background:var(--sand-soft);color:var(--sand)}.action.both .action-icon{background:var(--lav-soft);color:var(--lav)}
+.today-summary{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.mini{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:13px 9px;text-align:center}.mini strong{display:block;font-size:20px;letter-spacing:-.03em}.mini small{font-size:10px;color:var(--muted);font-weight:750}
+.timeline{display:grid;gap:0}.event{display:grid;grid-template-columns:42px 1fr auto;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}.event:last-child{border-bottom:0}
+.event-icon{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;font-weight:900}.event-icon.feed{background:var(--rose-soft);color:var(--rose)}.event-icon.wet{background:var(--blue-soft);color:var(--blue)}.event-icon.poop{background:var(--sand-soft);color:var(--sand)}.event-icon.both{background:var(--lav-soft);color:var(--lav)}
+.event-main strong{display:block;font-size:14px}.event-main small{display:block;color:var(--muted);font-size:12px;margin-top:2px}.event-side{text-align:right}.event-side strong{display:block;font-size:13px}
+.btn{border:0;border-radius:14px;padding:13px 16px;font-weight:850}.btn.primary{background:var(--sage);color:white}.btn.secondary{background:var(--sage-soft);color:var(--sage-dark)}.btn.ghost{background:transparent;color:var(--sage-dark);border:1px solid var(--line)}.btn.danger{background:color-mix(in srgb,var(--danger) 12%,var(--surface));color:var(--danger);border:1px solid color-mix(in srgb,var(--danger) 28%,var(--surface))}.btn.full{width:100%}.tiny{padding:5px 8px;font-size:11px;margin-top:4px}
+.form{display:grid;gap:14px}.field{display:grid;gap:7px}.field label{font-size:12px;font-weight:800;color:var(--muted)}input,select,textarea{width:100%;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:14px;padding:13px 14px;outline:0}input:focus,select:focus,textarea:focus{border-color:var(--sage);box-shadow:0 0 0 4px color-mix(in srgb,var(--sage) 14%,transparent)}
+.segment{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;background:var(--sage-soft);padding:5px;border-radius:15px}.segment button{border:0;background:transparent;color:var(--muted);padding:10px 5px;border-radius:11px;font-weight:800}.segment button.active{background:var(--surface);color:var(--ink);box-shadow:0 3px 9px rgba(0,0,0,.06)}
+.grid{display:grid;gap:11px}.grid2{grid-template-columns:1fr 1fr}.stat{min-height:112px;display:flex;flex-direction:column;justify-content:space-between}.stat small{color:var(--muted);font-weight:750}.stat strong{font-size:25px;letter-spacing:-.04em}
+.chart{display:grid;gap:11px}.chart-row{display:grid;grid-template-columns:42px 1fr 58px;gap:9px;align-items:center;font-size:12px}.bar{height:9px;border-radius:99px;background:var(--sage-soft);overflow:hidden}.fill{height:100%;border-radius:99px;background:var(--sage);min-width:2px}
+.empty{text-align:center;padding:28px 12px;color:var(--muted)}.empty strong{display:block;color:var(--ink);margin-bottom:5px}
+.notice{padding:13px;border-radius:15px;background:var(--sage-soft);color:var(--muted);font-size:12px;line-height:1.45}
+.nav{position:fixed;z-index:30;left:50%;bottom:max(9px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(calc(100% - 18px),680px);height:var(--nav);background:color-mix(in srgb,var(--surface) 93%,transparent);border:1px solid var(--line);border-radius:24px;box-shadow:0 15px 38px rgba(29,39,32,.14);backdrop-filter:blur(18px);display:none;grid-template-columns:repeat(4,1fr);padding:7px}.nav.show{display:grid}.nav button{border:0;background:transparent;color:var(--muted);border-radius:16px;font-size:10px;font-weight:850;display:grid;place-items:center;align-content:center;gap:4px}.nav button span{font-size:19px}.nav button.active{background:var(--sage-soft);color:var(--sage-dark)}
+.fab{position:fixed;z-index:31;right:max(18px,calc((100vw - 720px)/2 + 18px));bottom:calc(var(--nav) + 22px + env(safe-area-inset-bottom));width:58px;height:58px;border-radius:50%;border:0;background:var(--sage);color:white;font-size:27px;box-shadow:0 13px 28px rgba(82,107,92,.28);display:none}.fab.show{display:grid;place-items:center}
+.modal-bg{position:fixed;z-index:50;inset:0;background:rgba(17,23,19,.48);display:none;place-items:end center;padding:10px}.modal-bg.show{display:grid}.modal{width:min(100%,600px);max-height:92vh;overflow:auto;background:var(--surface);border-radius:29px;padding:21px;animation:up .2s ease}@keyframes up{from{transform:translateY(28px);opacity:.5}to{transform:none;opacity:1}}.modal-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:17px}.close{width:38px;height:38px;border-radius:50%;border:0;background:var(--bg);color:var(--ink);font-size:19px}
+.toast{position:fixed;z-index:90;left:50%;bottom:calc(var(--nav) + 27px + env(safe-area-inset-bottom));transform:translate(-50%,12px);background:var(--ink);color:var(--bg);padding:11px 15px;border-radius:13px;opacity:0;pointer-events:none;transition:.18s}.toast.show{opacity:1;transform:translate(-50%,0)}
+.onboard{min-height:100vh;display:grid;place-items:center;padding:22px}.onboard-wrap{width:min(100%,560px)}.onboard-mark{width:62px;height:62px;border-radius:22px;background:var(--sage-soft);color:var(--sage-dark);display:grid;place-items:center;font-size:28px;font-weight:900;margin-bottom:22px}.privacy{display:flex;gap:10px;align-items:flex-start;margin-top:15px;font-size:12px;color:var(--muted)}.hide{display:none!important}
+@media(max-width:390px){.today-summary{grid-template-columns:1fr 1fr}.actions{grid-template-columns:1fr}.action{min-height:90px}.last-grid,.grid2{grid-template-columns:1fr}}
+@media(min-width:700px){.modal-bg{place-items:center}.page{padding-top:30px}}
+</style>
+</head>
+<body>
+<section id="setup" class="screen">
+  <div class="onboard"><div class="onboard-wrap">
+    <div class="onboard-mark">B</div>
+    <div class="eyebrow">Welcome to BabyLog</div>
+    <h1>The quiet place for newborn care.</h1>
+    <p class="muted">Log feeds and diapers in seconds, then hand over care without relying on memory.</p>
+    <form id="setupForm" class="card form">
+      <div class="field"><label>Baby's name</label><input id="babyName" required placeholder="Baby"></div>
+      <div class="field"><label>Date of birth</label><input id="babyDob" type="date" required></div>
+      <div class="field"><label>Preferred milk unit</label><select id="babyUnit"><option value="ml">Millilitres (ml)</option><option value="oz">Ounces (oz)</option></select></div>
+      <button class="btn primary full">Start tracking</button>
+    </form>
+    <div class="privacy"><span>○</span><span>Private by design. No account, ads, analytics, or cloud upload. Records stay in this browser.</span></div>
+  </div></div>
+</section>
+
+<section id="home" class="screen"><main class="page">
+  <header class="header">
+    <div class="identity"><div id="homeAvatar" class="avatar">B</div><div><strong id="headerBaby">Baby</strong><small id="headerAge">Newborn</small></div></div>
+    <button id="themeBtn" class="icon-btn" aria-label="Toggle appearance">◐</button>
+  </header>
+
+  <section class="card day-card">
+    <div class="day-top"><div><div class="eyebrow">Today</div><div id="dayTitle" class="day-title">Your care log</div><div id="dayDate" class="day-date"></div></div><div id="agePill" class="age-pill">Newborn</div></div>
+    <div class="last-grid">
+      <div class="last feed"><small>Last feed</small><strong id="lastFeed">Not logged</strong></div>
+      <div class="last diaper"><small>Last diaper</small><strong id="lastDiaper">Not logged</strong></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head"><div><div class="eyebrow">Quick log</div><h2>What just happened?</h2></div></div>
+    <div class="actions">
+      <button class="action feed" data-open="feed"><div class="action-icon">B</div><div><strong>Bottle feed</strong><small>Amount, milk type and time</small></div></button>
+      <button class="action wet" data-open="wet"><div class="action-icon">W</div><div><strong>Wet diaper</strong><small>One tap, details optional</small></div></button>
+      <button class="action poop" data-open="poop"><div class="action-icon">D</div><div><strong>Dirty diaper</strong><small>Poop and optional notes</small></div></button>
+      <button class="action both" data-open="both"><div class="action-icon">+</div><div><strong>Wet + dirty</strong><small>Log both together</small></div></button>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head"><div><div class="eyebrow">At a glance</div><h2>Today so far</h2></div></div>
+    <div class="today-summary">
+      <div class="mini"><strong id="milkToday">0 ml</strong><small>MILK</small></div>
+      <div class="mini"><strong id="feedsToday">0</strong><small>FEEDS</small></div>
+      <div class="mini"><strong id="wetToday">0</strong><small>WET</small></div>
+      <div class="mini"><strong id="poopToday">0</strong><small>DIRTY</small></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-head"><div><div class="eyebrow">Care handoff</div><h2>Recent activity</h2></div><button class="text-btn" data-nav="history">View all</button></div>
+    <div id="recentList" class="card"></div>
+  </section>
+</main></section>
+
+<section id="history" class="screen"><main class="page">
+  <header class="header"><div><div class="eyebrow">Activity</div><h2>Complete care log</h2></div></header>
+  <div id="filterSeg" class="segment"><button class="active" data-filter="all">All</button><button data-filter="feed">Feeds</button><button data-filter="diaper">Diapers</button></div>
+  <section class="section"><div id="historyList" class="card"></div></section>
+</main></section>
+
+<section id="trends" class="screen"><main class="page">
+  <header class="header"><div><div class="eyebrow">Trends</div><h2>Seven-day overview</h2><p class="muted">Simple patterns for caregiver handoffs and pediatric visits.</p></div></header>
+  <div class="grid grid2">
+    <div class="card stat"><small>Total milk</small><strong id="weekMilk">0 ml</strong></div>
+    <div class="card stat"><small>Average feed</small><strong id="avgFeed">0 ml</strong></div>
+    <div class="card stat"><small>Wet diapers</small><strong id="weekWet">0</strong></div>
+    <div class="card stat"><small>Dirty diapers</small><strong id="weekPoop">0</strong></div>
+  </div>
+  <section class="section"><div class="section-head"><div><div class="eyebrow">Milk pattern</div><h2>Daily volume</h2></div></div><div class="card"><div id="milkChart" class="chart"></div></div></section>
+  <section class="section"><div class="notice">BabyLog displays what you recorded. It does not decide whether feeding or diaper output is medically sufficient. Contact your pediatrician or maternity team when you are concerned.</div></section>
+</main></section>
+
+<section id="settings" class="screen"><main class="page">
+  <header class="header"><div><div class="eyebrow">Settings</div><h2>Baby and data</h2></div></header>
+  <form id="settingsForm" class="card form">
+    <div class="field"><label>Baby's name</label><input id="setName" required></div>
+    <div class="field"><label>Date of birth</label><input id="setDob" type="date" required></div>
+    <div class="field"><label>Milk unit</label><select id="setUnit"><option value="ml">Millilitres (ml)</option><option value="oz">Ounces (oz)</option></select></div>
+    <button class="btn primary full">Save changes</button>
+  </form>
+  <section class="section"><div class="card"><h3>Take your records with you</h3><p class="muted">Export a doctor-friendly CSV or create a complete backup.</p><div class="grid grid2"><button id="csvBtn" class="btn secondary">Export CSV</button><button id="jsonBtn" class="btn secondary">Backup JSON</button></div><label class="btn ghost full" style="display:block;text-align:center;margin-top:10px">Restore backup<input id="restoreInput" type="file" accept=".json,application/json" hidden></label></div></section>
+  <section class="section"><div class="card"><h3>Install on iPhone</h3><p class="muted">Open the GitHub Pages link in Safari, tap Share, then choose Add to Home Screen.</p></div></section>
+  <section class="section"><div class="card"><h3>Delete all data</h3><p class="muted">Permanently removes every local record from this browser.</p><button id="deleteBtn" class="btn danger">Delete everything</button></div></section>
+</main></section>
+
+<nav id="nav" class="nav">
+  <button data-nav="home" class="active"><span>⌂</span>Today</button>
+  <button data-nav="history"><span>≡</span>Activity</button>
+  <button data-nav="trends"><span>▥</span>Trends</button>
+  <button data-nav="settings"><span>⚙</span>Settings</button>
+</nav>
+<button id="fab" class="fab" aria-label="Add activity">+</button>
+
+<div id="logModal" class="modal-bg"><div class="modal">
+  <div class="modal-head"><div><div id="modalEyebrow" class="eyebrow">New entry</div><h2 id="modalTitle">Log activity</h2></div><button id="closeModal" class="close">×</button></div>
+  <form id="entryForm" class="form">
+    <input id="entryId" type="hidden"><input id="entryType" type="hidden">
+    <div id="feedFields" class="form">
+      <div class="field"><label>Milk type</label><select id="feedKind"><option>Formula</option><option>Expressed breast milk</option><option>Mixed milk</option></select></div>
+      <div class="grid grid2"><div class="field"><label>Amount</label><input id="feedAmount" type="number" min=".1" step=".1" inputmode="decimal"></div><div class="field"><label>Unit</label><select id="feedUnit"><option value="ml">ml</option><option value="oz">oz</option></select></div></div>
+    </div>
+    <div id="diaperFields" class="field hide"><label>Diaper type</label><select id="diaperKind"><option value="wet">Wet / urine</option><option value="poop">Dirty / poop</option><option value="both">Wet and dirty</option></select></div>
+    <div class="grid grid2"><div class="field"><label>Date</label><input id="entryDate" type="date" required></div><div class="field"><label>Time</label><input id="entryTime" type="time" required></div></div>
+    <div class="field"><label>Note (optional)</label><textarea id="entryNote" rows="3" placeholder="Finished bottle, stool colour, caregiver..."></textarea></div>
+    <button class="btn primary full">Save entry</button>
+  </form>
+</div></div>
+<div id="toast" class="toast"></div>
+<script>
+(()=>{'use strict';
+const KEY='babylog.v2',OLD='babylog.v1',empty={setup:false,baby:{name:'',dob:'',unit:'ml'},entries:[],theme:'light'};
+let data=load(),filter='all';const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+function load(){try{const raw=localStorage.getItem(KEY)||localStorage.getItem(OLD)||'{}';const p=JSON.parse(raw);return {...empty,...p,baby:{...empty.baby,...(p.baby||{})},entries:Array.isArray(p.entries)?p.entries:[]}}catch{return JSON.parse(JSON.stringify(empty))}}
+function save(){localStorage.setItem(KEY,JSON.stringify(data))}
+function uid(){return Date.now()+'-'+Math.random().toString(16).slice(2)}
+function today(){const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
+function nowTime(){return new Date().toTimeString().slice(0,5)}
+function dateObj(e){return new Date(e.date+'T'+e.time+':00')}
+function toMl(n,u){return u==='oz'?Number(n)*29.5735:Number(n)}
+function milk(ml){return data.baby.unit==='oz'?(ml/29.5735).toFixed(ml<296?1:0)+' oz':Math.round(ml)+' ml'}
+function entriesOn(d=today()){return data.entries.filter(e=>e.date===d)}
+function diaperCounts(a){return{wet:a.filter(e=>e.type==='diaper'&&(e.kind==='wet'||e.kind==='both')).length,poop:a.filter(e=>e.type==='diaper'&&(e.kind==='poop'||e.kind==='both')).length}}
+function sorted(a){return [...a].sort((x,y)=>dateObj(y)-dateObj(x))}
+function ageDays(){const dob=new Date(data.baby.dob+'T12:00:00'),n=new Date();return Math.max(0,Math.floor((new Date(n.getFullYear(),n.getMonth(),n.getDate())-new Date(dob.getFullYear(),dob.getMonth(),dob.getDate()))/86400000))}
+function ageText(){const d=ageDays();if(d===0)return'Born today';if(d<14)return d+' day'+(d===1?'':'s')+' old';const w=Math.floor(d/7);return w+' week'+(w===1?'':'s')+' old'}
+function elapsed(e){if(!e)return'Not logged';let mins=Math.max(0,Math.floor((Date.now()-dateObj(e))/60000));if(mins<1)return'Just now';if(mins<60)return mins+'m ago';const h=Math.floor(mins/60);if(h<24)return h+'h '+(mins%60)+'m ago';return Math.floor(h/24)+'d ago'}
+function show(name){$$('.screen').forEach(x=>x.classList.remove('active'));$('#'+name).classList.add('active');$('#nav').classList.toggle('show',name!=='setup');$('#fab').classList.toggle('show',name!=='setup');$$('#nav button').forEach(x=>x.classList.toggle('active',x.dataset.nav===name));if(name!=='setup')render();scrollTo(0,0)}
+function render(){document.documentElement.dataset.theme=data.theme;$('#themeBtn').textContent=data.theme==='dark'?'☀':'◐';const initial=(data.baby.name||'B').trim().charAt(0).toUpperCase();$('#homeAvatar').textContent=initial;$('#headerBaby').textContent=data.baby.name;$('#headerAge').textContent=ageText();$('#agePill').textContent=ageText();$('#dayTitle').textContent='Care for '+data.baby.name;$('#dayDate').textContent=new Date().toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});const t=entriesOn(),feeds=t.filter(e=>e.type==='feed'),milkTotal=feeds.reduce((s,e)=>s+toMl(e.amount,e.unit),0),dc=diaperCounts(t);$('#milkToday').textContent=milk(milkTotal);$('#feedsToday').textContent=feeds.length;$('#wetToday').textContent=dc.wet;$('#poopToday').textContent=dc.poop;const all=sorted(data.entries),lf=all.find(e=>e.type==='feed'),ld=all.find(e=>e.type==='diaper');$('#lastFeed').textContent=lf?elapsed(lf)+' · '+milk(toMl(lf.amount,lf.unit)):'Not logged';$('#lastDiaper').textContent=ld?elapsed(ld)+' · '+diaperTitle(ld.kind):'Not logged';renderList($('#recentList'),all.slice(0,5));renderHistory();renderTrends();$('#setName').value=data.baby.name;$('#setDob').value=data.baby.dob;$('#setUnit').value=data.baby.unit}
+function diaperTitle(k){return k==='wet'?'Wet':k==='poop'?'Dirty':'Wet + dirty'}
+function eventTitle(e){return e.type==='feed'?e.kind+' · '+milk(toMl(e.amount,e.unit)):diaperTitle(e.kind)+' diaper'}
+function icon(e){return e.type==='feed'?'B':e.kind==='wet'?'W':e.kind==='poop'?'D':'+'}
+function renderList(el,a){if(!a.length){el.innerHTML='<div class="empty"><strong>No activity yet</strong>Use a quick action to log the first feed or diaper.</div>';return}el.innerHTML='<div class="timeline">'+a.map(e=>`<div class="event"><div class="event-icon ${e.type==='feed'?'feed':e.kind}">${icon(e)}</div><div class="event-main"><strong>${esc(eventTitle(e))}</strong><small>${e.note?esc(e.note)+' · ':''}${dateLabel(e.date)}</small></div><div class="event-side"><strong>${timeLabel(e.time)}</strong><button class="btn ghost tiny edit" data-id="${e.id}">Edit</button></div></div>`).join('')+'</div>';el.querySelectorAll('.edit').forEach(b=>b.onclick=()=>openEdit(b.dataset.id))}
+function renderHistory(){let a=sorted(data.entries);if(filter==='feed')a=a.filter(e=>e.type==='feed');if(filter==='diaper')a=a.filter(e=>e.type==='diaper');renderList($('#historyList'),a)}
+function renderTrends(){const start=new Date();start.setHours(0,0,0,0);start.setDate(start.getDate()-6);const a=data.entries.filter(e=>dateObj(e)>=start),f=a.filter(e=>e.type==='feed'),m=f.reduce((s,e)=>s+toMl(e.amount,e.unit),0),dc=diaperCounts(a);$('#weekMilk').textContent=milk(m);$('#avgFeed').textContent=milk(f.length?m/f.length:0);$('#weekWet').textContent=dc.wet;$('#weekPoop').textContent=dc.poop;let days=[];for(let i=6;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);const k=[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');const v=entriesOn(k).filter(e=>e.type==='feed').reduce((s,e)=>s+toMl(e.amount,e.unit),0);days.push({l:d.toLocaleDateString(undefined,{weekday:'short'}),v})}const max=Math.max(...days.map(x=>x.v),1);$('#milkChart').innerHTML=days.map(x=>`<div class="chart-row"><strong>${x.l}</strong><div class="bar"><div class="fill" style="width:${x.v/max*100}%"></div></div><span>${milk(x.v).replace(' ','&nbsp;')}</span></div>`).join('')}
+function openModal(kind='feed'){$('#entryId').value='';const feed=kind==='feed';$('#entryType').value=feed?'feed':'diaper';$('#feedFields').classList.toggle('hide',!feed);$('#diaperFields').classList.toggle('hide',feed);$('#modalTitle').textContent=feed?'Log bottle feed':'Log diaper';$('#modalEyebrow').textContent='New activity';$('#entryDate').value=today();$('#entryTime').value=nowTime();$('#entryNote').value='';$('#feedAmount').value='';$('#feedUnit').value=data.baby.unit;if(!feed)$('#diaperKind').value=kind;$('#logModal').classList.add('show')}
+function openEdit(i){const e=data.entries.find(x=>x.id===i);if(!e)return;$('#entryId').value=e.id;$('#entryType').value=e.type;$('#feedFields').classList.toggle('hide',e.type!=='feed');$('#diaperFields').classList.toggle('hide',e.type==='feed');$('#modalTitle').textContent=e.type==='feed'?'Edit bottle feed':'Edit diaper';$('#modalEyebrow').textContent='Update activity';$('#entryDate').value=e.date;$('#entryTime').value=e.time;$('#entryNote').value=e.note||'';if(e.type==='feed'){$('#feedKind').value=e.kind;$('#feedAmount').value=e.amount;$('#feedUnit').value=e.unit}else $('#diaperKind').value=e.kind;$('#logModal').classList.add('show')}
+function closeModal(){$('#logModal').classList.remove('show')}
+function dateLabel(d){if(d===today())return'Today';const y=new Date();y.setDate(y.getDate()-1);const k=[y.getFullYear(),String(y.getMonth()+1).padStart(2,'0'),String(y.getDate()).padStart(2,'0')].join('-');if(d===k)return'Yesterday';return new Date(d+'T12:00:00').toLocaleDateString(undefined,{month:'short',day:'numeric'})}
+function timeLabel(t){const [h,m]=t.split(':').map(Number);return new Date(2000,0,1,h,m).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'})}
+function esc(s){return String(s??'').replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]))}
+let tt;function toast(s){$('#toast').textContent=s;$('#toast').classList.add('show');clearTimeout(tt);tt=setTimeout(()=>$('#toast').classList.remove('show'),1800)}
+function download(n,t,type){const a=document.createElement('a'),u=URL.createObjectURL(new Blob([t],{type}));a.href=u;a.download=n;document.body.append(a);a.click();a.remove();URL.revokeObjectURL(u)}
+$$('[data-nav]').forEach(b=>b.onclick=()=>show(b.dataset.nav));$$('[data-open]').forEach(b=>b.onclick=()=>openModal(b.dataset.open));$('#fab').onclick=()=>openModal('feed');$('#closeModal').onclick=closeModal;$('#logModal').onclick=e=>{if(e.target===$('#logModal'))closeModal()};
+$('#setupForm').onsubmit=e=>{e.preventDefault();data.setup=true;data.baby={name:$('#babyName').value.trim(),dob:$('#babyDob').value,unit:$('#babyUnit').value};save();show('home')};
+$('#entryForm').onsubmit=e=>{e.preventDefault();const type=$('#entryType').value,existing=$('#entryId').value;let en={id:existing||uid(),type,date:$('#entryDate').value,time:$('#entryTime').value,note:$('#entryNote').value.trim(),createdAt:new Date().toISOString()};if(type==='feed'){const a=Number($('#feedAmount').value);if(!(a>0)){toast('Enter the amount fed');return}Object.assign(en,{kind:$('#feedKind').value,amount:a,unit:$('#feedUnit').value})}else en.kind=$('#diaperKind').value;data.entries=existing?data.entries.map(x=>x.id===existing?en:x):[...data.entries,en];save();closeModal();render();toast(existing?'Activity updated':'Activity saved')};
+$('#filterSeg').onclick=e=>{if(!e.target.dataset.filter)return;filter=e.target.dataset.filter;$$('#filterSeg button').forEach(b=>b.classList.toggle('active',b===e.target));renderHistory()};
+$('#themeBtn').onclick=()=>{data.theme=data.theme==='dark'?'light':'dark';save();render()};
+$('#settingsForm').onsubmit=e=>{e.preventDefault();data.baby={name:$('#setName').value.trim(),dob:$('#setDob').value,unit:$('#setUnit').value};save();render();toast('Settings saved')};
+$('#csvBtn').onclick=()=>{const rows=[['Date','Time','Type','Detail','Amount','Unit','Note'],...sorted(data.entries).map(e=>[e.date,e.time,e.type,e.kind,e.amount||'',e.unit||'',e.note||''])];download('babylog-'+today()+'.csv',rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n'),'text/csv')};
+$('#jsonBtn').onclick=()=>download('babylog-backup-'+today()+'.json',JSON.stringify(data,null,2),'application/json');
+$('#restoreInput').onchange=async e=>{try{const p=JSON.parse(await e.target.files[0].text());if(!p.baby||!Array.isArray(p.entries))throw 0;data={...empty,...p,setup:true};save();render();toast('Backup restored')}catch{toast('Backup could not be read')}};
+$('#deleteBtn').onclick=()=>{if(confirm('Delete every BabyLog record from this device?')){localStorage.removeItem(KEY);localStorage.removeItem(OLD);data=JSON.parse(JSON.stringify(empty));show('setup')}};
+if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js');$('#babyDob').max=today();data.setup?show('home'):show('setup');
+})();
+</script>
+</body></html>
